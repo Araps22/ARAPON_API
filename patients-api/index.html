@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Patient Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #080d14;
+    --surface: #0e1520;
+    --card:    #111b28;
+    --border:  #1e2d40;
+    --accent:  #0ea5e9;
+    --accent2: #10b981;
+    --red:     #ef4444;
+    --yellow:  #f59e0b;
+    --purple:  #8b5cf6;
+    --text:    #e2eaf4;
+    --muted:   #5a7a96;
+    --radius:  14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px; min-height:100vh; }
+
+  body::before {
+    content:''; position:fixed; top:-200px; left:-200px;
+    width:600px; height:600px;
+    background:radial-gradient(circle, rgba(14,165,233,0.08) 0%, transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+  body::after {
+    content:''; position:fixed; bottom:-200px; right:-200px;
+    width:500px; height:500px;
+    background:radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+
+  header {
+    position:relative; z-index:10;
+    padding:22px 40px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(8,13,20,0.85); backdrop-filter:blur(12px);
+  }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-icon {
+    width:38px; height:38px; border-radius:10px;
+    background:linear-gradient(135deg, #0ea5e9, #10b981);
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .logo h1 { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; }
+  .logo span { color:var(--accent); }
+  .header-badge {
+    background:rgba(14,165,233,0.12); border:1px solid rgba(14,165,233,0.3);
+    color:var(--accent); padding:5px 14px; border-radius:999px;
+    font-size:12px; font-weight:500;
+  }
+
+  main { position:relative; z-index:1; max-width:1300px; margin:0 auto; padding:36px 24px; }
+
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:32px; }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px 20px; transition:border-color .2s;
+  }
+  .stat-card:hover { border-color:var(--accent); }
+  .stat-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:30px; font-weight:800; }
+  .c-blue   { color:var(--accent); }
+  .c-green  { color:var(--accent2); }
+  .c-yellow { color:var(--yellow); }
+  .c-red    { color:var(--red); }
+
+  .content-grid { display:grid; grid-template-columns:400px 1fr; gap:22px; align-items:start; }
+
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  .panel-header {
+    padding:18px 22px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .panel-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; }
+  .dot-green { background:var(--accent2); }
+  .panel-body { padding:22px; }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-group { margin-bottom:14px; }
+  .form-label { display:block; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; font-weight:500; }
+  .form-control {
+    width:100%; padding:10px 13px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:9px; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:13px;
+    transition:border-color .2s, box-shadow .2s; outline:none;
+  }
+  .form-control:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(14,165,233,0.12); }
+  select.form-control { cursor:pointer; }
+  select.form-control option { background:var(--surface); }
+
+  .btn {
+    padding:10px 18px; border-radius:9px; font-family:'DM Sans',sans-serif;
+    font-size:13px; font-weight:500; cursor:pointer; border:none;
+    transition:all .2s; display:inline-flex; align-items:center; gap:7px;
+  }
+  .btn-primary { background:var(--accent); color:#fff; width:100%; justify-content:center; font-size:14px; padding:12px; }
+  .btn-primary:hover { background:#38bdf8; transform:translateY(-1px); box-shadow:0 6px 20px rgba(14,165,233,0.35); }
+  .btn-danger  { background:rgba(239,68,68,0.12); color:var(--red); border:1px solid rgba(239,68,68,0.25); }
+  .btn-danger:hover { background:rgba(239,68,68,0.22); }
+  .btn-edit    { background:rgba(14,165,233,0.12); color:var(--accent); border:1px solid rgba(14,165,233,0.25); }
+  .btn-edit:hover { background:rgba(14,165,233,0.22); }
+  .btn-reset   { background:transparent; color:var(--muted); border:1px solid var(--border); }
+  .btn-reset:hover { color:var(--text); border-color:var(--muted); }
+  .btn-sm { padding:6px 11px; font-size:11px; border-radius:7px; }
+
+  .form-actions { display:flex; gap:10px; margin-top:4px; }
+  .form-actions .btn-primary { flex:1; }
+
+  .mode-badge {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:4px 12px; border-radius:999px; font-size:10px;
+    font-weight:600; letter-spacing:0.5px; text-transform:uppercase;
+  }
+  .mode-create { background:rgba(16,185,129,0.12); color:var(--accent2); }
+  .mode-edit   { background:rgba(14,165,233,0.12); color:var(--accent); }
+
+  .search-bar { display:flex; gap:10px; margin-bottom:16px; }
+  .search-wrap { position:relative; flex:1; }
+  .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; pointer-events:none; }
+  .search-input {
+    width:100%; padding:9px 13px 9px 36px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:9px; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:13px; outline:none;
+    transition:border-color .2s;
+  }
+  .search-input:focus { border-color:var(--accent); }
+  .search-input::placeholder { color:var(--muted); }
+
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  thead tr { border-bottom:2px solid var(--border); }
+  th { padding:11px 14px; text-align:left; font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:600; font-family:'Syne',sans-serif; }
+  tbody tr { border-bottom:1px solid rgba(255,255,255,0.03); transition:background .15s; }
+  tbody tr:hover { background:rgba(14,165,233,0.04); }
+  td { padding:12px 14px; font-size:13px; vertical-align:middle; }
+
+  .patient-name { font-weight:500; }
+  .patient-sub  { color:var(--muted); font-size:11px; margin-top:2px; }
+
+  .badge { padding:3px 9px; border-radius:999px; font-size:10px; font-weight:700; }
+  .badge-blue   { background:rgba(14,165,233,0.12); border:1px solid rgba(14,165,233,0.2); color:var(--accent); }
+  .badge-green  { background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.2); color:var(--accent2); }
+  .badge-red    { background:rgba(239,68,68,0.12);  border:1px solid rgba(239,68,68,0.2);  color:var(--red); }
+  .badge-yellow { background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.2); color:var(--yellow); }
+  .badge-purple { background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.2); color:var(--purple); }
+
+  .action-btns { display:flex; gap:6px; }
+
+  .empty-state { text-align:center; padding:50px 20px; color:var(--muted); }
+  .empty-state .icon { font-size:44px; margin-bottom:10px; }
+  .empty-state p { font-size:13px; }
+
+  #toast {
+    position:fixed; bottom:28px; right:28px; z-index:9999;
+    padding:12px 20px; border-radius:12px; font-size:13px; font-weight:500;
+    transform:translateY(80px); opacity:0;
+    transition:all .35s cubic-bezier(.34,1.56,.64,1);
+    pointer-events:none; max-width:300px;
+    display:flex; align-items:center; gap:8px;
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+  #toast.success { background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:var(--accent2); }
+  #toast.error   { background:rgba(239,68,68,0.15);  border:1px solid rgba(239,68,68,0.3);  color:var(--red); }
+
+  .loader { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,0.2); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.65);
+    backdrop-filter:blur(4px); z-index:1000;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  .overlay.active { opacity:1; pointer-events:all; }
+  .modal {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:30px; max-width:360px; width:90%;
+    transform:scale(.95); transition:transform .2s; text-align:center;
+  }
+  .overlay.active .modal { transform:scale(1); }
+  .modal h3 { font-family:'Syne',sans-serif; font-size:17px; margin-bottom:8px; }
+  .modal p  { color:var(--muted); font-size:13px; margin-bottom:22px; }
+  .modal-actions { display:flex; gap:10px; justify-content:center; }
+  .modal-actions .btn { min-width:100px; justify-content:center; }
+
+  @media (max-width:900px) {
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .content-grid { grid-template-columns:1fr; }
+    .form-row { grid-template-columns:1fr; }
+    header { padding:18px 20px; }
+    main { padding:20px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏥</div>
+    <h1>Patient<span>MS</span></h1>
+  </div>
+  <div class="header-badge">Medical CRUD API v1.0</div>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Patients</div>
+      <div class="stat-value c-blue" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Admitted</div>
+      <div class="stat-value c-yellow" id="stat-admitted">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Critical</div>
+      <div class="stat-value c-red" id="stat-critical">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">API Status</div>
+      <div class="stat-value c-green" style="font-size:15px;padding-top:6px" id="stat-status">Checking…</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- FORM -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="dot"></span> Patient Form</div>
+        <span class="mode-badge mode-create" id="mode-label">✦ Create</span>
+      </div>
+      <div class="panel-body">
+        <input type="hidden" id="patient-id"/>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" id="f-name" placeholder="e.g. Maria Reyes"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input class="form-control" id="f-age" type="number" placeholder="e.g. 35" min="1" max="120"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select class="form-control" id="f-gender">
+              <option value="">— Select —</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Blood Type</label>
+            <select class="form-control" id="f-blood">
+              <option value="">— Select —</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Diagnosis</label>
+          <input class="form-control" id="f-diagnosis" placeholder="e.g. Hypertension"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Doctor</label>
+          <input class="form-control" id="f-doctor" placeholder="e.g. Dr. Santos"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-control" id="f-status">
+            <option value="">— Select —</option>
+            <option>Admitted</option>
+            <option>Critical</option>
+            <option>Recovered</option>
+            <option>Discharged</option>
+            <option>Under Observation</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btn-submit" onclick="submitForm()">
+            <span id="submit-text">✦ Add Patient</span>
+          </button>
+          <button class="btn btn-reset btn-sm" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><span class="dot dot-green"></span> All Patients</div>
+      </div>
+      <div class="panel-body" style="padding-bottom:0">
+        <div class="search-bar">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input class="search-input" id="search" placeholder="Search by name, diagnosis, or doctor…" oninput="filterTable()"/>
+          </div>
+        </div>
+      </div>
+      <div class="table-wrap" style="padding:0 0 8px 0">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Patient</th>
+              <th>Blood</th>
+              <th>Diagnosis</th>
+              <th>Doctor</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr><td colspan="7"><div class="empty-state"><div class="icon">⏳</div><p>Loading patients…</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<div class="overlay" id="confirm-overlay">
+  <div class="modal">
+    <h3>Delete Patient?</h3>
+    <p id="confirm-text">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-reset" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "http://localhost/patients-api/api/patients";
+
+let allPatients = [];
+let deleteTargetId = null;
+
+window.onload = () => { loadPatients(); };
+
+async function loadPatients() {
+  try {
+    const res  = await fetch(`${API_BASE}/read.php`);
+    const json = await res.json();
+    allPatients = json.data || [];
+    renderTable(allPatients);
+    updateStats(allPatients);
+    document.getElementById("stat-status").textContent = "🟢 Online";
+  } catch (e) {
+    document.getElementById("stat-status").textContent = "🔴 Offline";
+    renderTable([]);
+    showToast("Cannot connect to API. Check Laragon & path.", "error");
+  }
+}
+
+function getStatusBadge(status) {
+  const map = {
+    "Admitted":           "badge-yellow",
+    "Critical":           "badge-red",
+    "Recovered":          "badge-green",
+    "Discharged":         "badge-blue",
+    "Under Observation":  "badge-purple"
+  };
+  return `<span class="badge ${map[status] || 'badge-blue'}">${esc(status)}</span>`;
+}
+
+function renderTable(patients) {
+  const tbody = document.getElementById("table-body");
+  if (!patients.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">📭</div><p>No patients found.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = patients.map((p, i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:11px">${i + 1}</td>
+      <td>
+        <div class="patient-name">${esc(p.name)}</div>
+        <div class="patient-sub">${esc(p.age)} yrs · ${esc(p.gender)}</div>
+      </td>
+      <td><span class="badge badge-purple">${esc(p.blood_type)}</span></td>
+      <td style="max-width:150px;font-size:12px">${esc(p.diagnosis)}</td>
+      <td style="font-size:12px">${esc(p.doctor)}</td>
+      <td>${getStatusBadge(p.status)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-edit btn-sm" onclick="editPatient(${p.id})">✎ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete(${p.id}, '${esc(p.name)}')">✕ Del</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function filterTable() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const filtered = allPatients.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.diagnosis.toLowerCase().includes(q) ||
+    p.doctor.toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+}
+
+function updateStats(patients) {
+  document.getElementById("stat-total").textContent    = patients.length;
+  document.getElementById("stat-admitted").textContent = patients.filter(p => p.status === "Admitted").length;
+  document.getElementById("stat-critical").textContent = patients.filter(p => p.status === "Critical").length;
+}
+
+async function submitForm() {
+  const id        = document.getElementById("patient-id").value;
+  const name      = document.getElementById("f-name").value.trim();
+  const age       = document.getElementById("f-age").value.trim();
+  const gender    = document.getElementById("f-gender").value;
+  const blood     = document.getElementById("f-blood").value;
+  const diagnosis = document.getElementById("f-diagnosis").value.trim();
+  const doctor    = document.getElementById("f-doctor").value.trim();
+  const status    = document.getElementById("f-status").value;
+
+  if (!name || !age || !gender || !blood || !diagnosis || !doctor || !status) {
+    showToast("Please fill in all fields.", "error"); return;
+  }
+
+  const btn  = document.getElementById("btn-submit");
+  const text = document.getElementById("submit-text");
+  btn.disabled = true;
+  text.innerHTML = `<span class="loader"></span> Saving…`;
+
+  const body = { name, age, gender, blood_type: blood, diagnosis, doctor, status };
+  let url    = `${API_BASE}/create.php`;
+  let method = "POST";
+
+  if (id) { body.id = id; url = `${API_BASE}/update.php`; method = "PUT"; }
+
+  try {
+    const res  = await fetch(url, { method, headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+    const json = await res.json();
+    if (json.status === "success") {
+      showToast(id ? "Patient updated!" : "Patient added!", "success");
+      resetForm(); loadPatients();
+    } else {
+      showToast(json.message || "Something went wrong.", "error");
+    }
+  } catch (e) {
+    showToast("API error: " + e.message, "error");
+  }
+
+  btn.disabled = false;
+  text.innerHTML = id ? "✦ Update Patient" : "✦ Add Patient";
+}
+
+async function editPatient(id) {
+  try {
+    const res  = await fetch(`${API_BASE}/read_one.php?id=${id}`);
+    const json = await res.json();
+    if (json.status !== "success") { showToast("Patient not found.", "error"); return; }
+    const p = json.data;
+    document.getElementById("patient-id").value = p.id;
+    document.getElementById("f-name").value      = p.name;
+    document.getElementById("f-age").value       = p.age;
+    document.getElementById("f-gender").value    = p.gender;
+    document.getElementById("f-blood").value     = p.blood_type;
+    document.getElementById("f-diagnosis").value = p.diagnosis;
+    document.getElementById("f-doctor").value    = p.doctor;
+    document.getElementById("f-status").value    = p.status;
+
+    document.getElementById("mode-label").className   = "mode-badge mode-edit";
+    document.getElementById("mode-label").textContent = "✎ Edit Mode";
+    document.getElementById("submit-text").textContent = "✦ Update Patient";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) {
+    showToast("Failed to load patient.", "error");
+  }
+}
+
+function resetForm() {
+  document.getElementById("patient-id").value = "";
+  ["f-name","f-age","f-gender","f-blood","f-diagnosis","f-doctor","f-status"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("mode-label").className    = "mode-badge mode-create";
+  document.getElementById("mode-label").textContent  = "✦ Create";
+  document.getElementById("submit-text").textContent = "✦ Add Patient";
+}
+
+function confirmDelete(id, name) {
+  deleteTargetId = id;
+  document.getElementById("confirm-text").textContent = `Are you sure you want to delete "${name}"?`;
+  document.getElementById("confirm-overlay").classList.add("active");
+  document.getElementById("btn-confirm-delete").onclick = doDelete;
+}
+function closeModal() {
+  document.getElementById("confirm-overlay").classList.remove("active");
+  deleteTargetId = null;
+}
+async function doDelete() {
+  if (!deleteTargetId) return;
+  const idToDelete = deleteTargetId;
+  closeModal();
+  try {
+    const res  = await fetch(`${API_BASE}/delete.php`, {
+      method: "DELETE",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ id: idToDelete })
+    });
+    const json = await res.json();
+    if (json.status === "success") {
+      showToast("Patient deleted.", "success"); loadPatients();
+    } else {
+      showToast(json.message || "Delete failed.", "error");
+    }
+  } catch (e) {
+    showToast("API error: " + e.message, "error");
+  }
+}
+
+let toastTimer;
+function showToast(msg, type = "success") {
+  const t = document.getElementById("toast");
+  t.textContent = (type === "success" ? "✓ " : "✕ ") + msg;
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ""; }, 3500);
+}
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+document.getElementById("confirm-overlay").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
